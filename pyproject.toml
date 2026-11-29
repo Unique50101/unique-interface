@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "unique-interface"
-version = "0.1.6"
+version = "0.1.7.dev0"
 description = "Build, time and share browser interfaces for Python functions and machine learning demos."
 readme = "README.md"
 requires-python = ">=3.10"

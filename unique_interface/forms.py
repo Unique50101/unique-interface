@@ -198,6 +198,7 @@ class Blocks:
             raise ValueError("Use light, dark, or auto.")
         self.theme, self.bindings = theme, []
         self.lifecycle = []
+        self.batch_handlers = {}
         self.title, self.events, self.fields = title, {}, {}
         self.layout = {"type": "column", "children": []}
 
@@ -219,6 +220,29 @@ class Blocks:
         if any(c not in self.fields for c in ins + outs):
             raise ValueError("Create all components inside this Blocks layout.")
         self.events[name] = fn, ins, outs
+
+    def batch(self, event, fn):
+        """Register a vectorized callback accepting one list for each input column."""
+        if event not in self.events:
+            raise ValueError("Register the event before adding its batch callback.")
+        self.batch_handlers[event] = fn
+        return self
+
+    def call_batch(self, name, rows):
+        if not isinstance(rows, list) or len(rows) > 64:
+            raise ValueError("Supply at most 64 input rows.")
+        if not rows:
+            return []
+        if name not in self.batch_handlers:
+            return [self.call(name, row) for row in rows]
+        _, inputs, outputs = self.events[name]
+        if any(not isinstance(row,list) or len(row)!=len(inputs) for row in rows):
+            raise ValueError("Wrong number of inputs.")
+        columns = [[decode(field,row[i]) for row in rows] for i,field in enumerate(inputs)]
+        results = list(self.batch_handlers[name](*columns))
+        if len(results)!=len(rows):
+            raise ValueError("Batch callback must return one result per row.")
+        return [self._encode_result(outputs,result) for result in results]
 
     def _automatic(self, trigger, fn, inputs, outputs, api_name, **options):
         name = api_name or f"{trigger}_{len(self.events)}"
@@ -394,3 +418,7 @@ class TabbedInterface(Blocks):
     def stream(self,name,values):
         app,event=self._routes[name]
         yield from app.stream(event,values)
+
+    def call_batch(self,name,rows):
+        app,event=self._routes[name]
+        return app.call_batch(event,rows)

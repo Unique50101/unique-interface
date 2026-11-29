@@ -38,6 +38,8 @@ The ASGI browser UI submits a job, displays queue position and progress, and off
 | POST batch/EVENT | Submit up to 64 argument lists in a batch. |
 | POST api/EVENT | Make a synchronous JSON request. |
 
+Register `demo.batch("predict", fn)` for vectorized processing. The function receives one list per input field and returns one result per input row. Without a registered batch function the server processes rows individually.
+
 Set `feedback_file="feedback.jsonl"` to let visitors flag outputs. `dataset_file="examples.jsonl"` records callback inputs and outputs; enable it only when you intend to collect those data. `analytics=True` exposes aggregate event counts at `stats`. API recording is a browser control: start recording, run callbacks, and download the request list. There is no central telemetry service.
 
 ## Components and customization

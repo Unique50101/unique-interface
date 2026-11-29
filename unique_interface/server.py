@@ -233,7 +233,7 @@ def create_app(
                         if not isinstance(rows, list) or len(rows) > 64:
                             raise ValueError
                         out = await run_in_threadpool(
-                            lambda: [demo.call(event, row) for row in rows]
+                            demo.call_batch, event, rows
                         )
                     else:
                         out = await run_in_threadpool(demo.call, event, data["inputs"])
