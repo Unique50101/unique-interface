@@ -1,0 +1,1 @@
+{"name":"unique-notebook-test","publisher":"unique","displayName":"Unique notebook smoke test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./extension.cjs","activationEvents":["*"]}

@@ -271,3 +271,13 @@ class FileInterface:
 from .forms import Dropdown, Radio, CheckboxGroup, Dataframe, ColorPicker, Code, Accordion, Group, TabbedInterface
 from .client import Client
 from .forms import LinePlot, BarPlot, ScatterPlot
+
+from .advanced import (State, Gallery, Sketchpad, ImageEditor, Webcam, HighlightedText, Figure,
+                       HTML, PDF, AnnotatedImage, Map, Model3D, Chatbot, MultimodalTextbox,
+                       ProgressBar, Alert, Widget)
+from .events import update
+from .server import create_app, mount_fastapi
+from .jobs import Jobs, progress
+from .adapters import mcp_server, call_mcp, from_openapi, multipage
+from .lite import export_lite
+from .studio import Dynamic, Theme, editor, scaffold_widget

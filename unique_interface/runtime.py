@@ -74,6 +74,8 @@ def launch(*, form=None, chat=None, title="UniqueChat", share=False, port=0,
             if form is not None and self.path in {"/docs", "/client.mjs"}:
                 asset, mime = ("api.html", "text/html") if self.path == "/docs" else ("client.mjs", "text/javascript")
                 return self.respond(files("unique_interface").joinpath(asset).read_bytes(), mime)
+            if self.path == "/widgets.mjs" and form is not None:
+                return self.respond(files("unique_interface").joinpath("widgets.mjs").read_bytes(),"text/javascript")
             if self.path == "/health":
                 return self.respond(b"unique-interface-ready", "text/plain")
             if self.path == "/api/schema":

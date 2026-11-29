@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Use via API · Unique Interface</title><style>body{max-width:740px;margin:4vh auto;padding:1em;font:16px/1.5 system-ui}textarea,pre{width:100%;box-sizing:border-box;padding:1em;white-space:pre-wrap}label{display:block}button,select{padding:.6em}</style>
-<a href="/">App</a><h1>Use via API</h1><p id="description"></p><label>Endpoint <select id="event"></select></label><pre id="signature"></pre>
+<a href="./">App</a><h1>Use via API</h1><p id="description"></p><label>Endpoint <select id="event"></select></label><pre id="signature"></pre>
 <form><label>Inputs (JSON array)<textarea rows="4" required>[]</textarea></label><button>Send request</button></form><pre role="status"></pre>
 <script type="module">
-import {Client} from '/client.mjs';
-const client = new Client(location.origin), schema = await client.schema();
+import {Client} from './client.mjs';
+const client = new Client(new URL('./', location.href).href), schema = await client.schema();
 const menu = document.querySelector('select'), status = document.querySelector('[role=status]');
 for(const name of Object.keys(schema.events)) menu.add(new Option(name,name));
 function describe(){
