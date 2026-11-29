@@ -93,12 +93,13 @@ function show(id,value){
 async function run(name,button){let success=false;button.disabled=true;status.textContent='Running…';try{const ev=schema.events[name],values=await Promise.all(ev.inputs.map(read));let data;if(queued){data=await queued(name,values,outputs=>ev.outputs.forEach((id,i)=>show(id,outputs[i])))}else{const r=await fetch('./api/'+encodeURIComponent(name),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inputs:values})});data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');}ev.outputs.forEach((id,i)=>show(id,data.outputs[i]));success=true;status.textContent='Response time: '+data.duration_ms+' ms'}catch(e){status.textContent=e.message}finally{button.disabled=false}
  for(const hook of schema.lifecycle||[])if(hook.parent===name&&(success||hook.trigger==='then'))await run(hook.event,{});
 }
-render(schema.layout,document.querySelector('#app'));
 let queued=null;
+const jobsModule=schema.jobs?await import('./jobs.mjs'):null;
+render(schema.layout,document.querySelector('#app'));
 if(schema.jobs){
  const link=el('link');link.rel='stylesheet';link.href='./app.css';document.head.append(link);
  const script=el('script');script.src='./app.js';document.head.append(script);
- queued=(await import('./jobs.mjs')).tools(schema,status)
+ queued=jobsModule.tools(schema,status)
 }
 if(schema.theme==='dark'||(schema.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');
 for(const hook of schema.lifecycle||[]){
