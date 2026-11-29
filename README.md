@@ -2,6 +2,12 @@
 
 Build a browser interface for a Python function, chat model, or file-review tool. Run it locally, share a temporary URL, or deploy the app in a Docker Space. The notebook chat is centered and capped at 800 px, with a 144 px conversation sidebar on larger screens. User prompts appear on the right, answers on the left. Press **Enter** to send. Retry replaces the last answer, and New chat starts a separate conversation in the current session.
 
+## Advanced runtime development preview
+
+[![Open in Colab](https://img.shields.io/badge/Colab-open-F9AB00)](https://colab.research.google.com/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb) [![Open in Jupyter](https://img.shields.io/badge/Jupyter-open-F37626)](https://mybinder.org/v2/gh/Unique50101/unique-interface/00bad5fa41aeb51828a881c8ece528ededd52b90?urlpath=lab%2Ftree%2Fexamples%2FAdvanced.ipynb) [![Open in VS Code](https://img.shields.io/badge/VS_Code-open-007ACC)](https://vscode.dev/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb)
+
+Run the preview notebook to try a stateful counter and a background job. [Preview APIs and installation](https://github.com/Unique50101/unique-interface/blob/feature/advanced-runtime/ADVANCED.md) · [Development pull request](https://github.com/Unique50101/unique-interface/pull/1)
+
 [Developer guide](https://uniqueopensources.web.app/docs/unique-interface) · [Python package on PyPI](https://pypi.org/project/unique-interface/) · [Docker image on GitHub Packages](https://github.com/Unique50101/unique-interface/pkgs/container/unique-interface)
 
 [Try the public UniqueChat Space](https://huggingface.co/spaces/unique50101/UniqueChat) · [Open UniqueChat in Colab](https://colab.research.google.com/github/Unique50101/uniquechat/blob/main/UniqueChat.ipynb) · [Open SheetReview in Colab](https://colab.research.google.com/github/Unique50101/unique-sheetreview/blob/main/SheetReview.ipynb)
@@ -150,8 +156,4 @@ Use **Add row** or load the example, edit the cells, then click **Run**. With `c
 - Same-origin JavaScript can use `import {Client} from "/client.mjs"` and `await new Client(location.origin).predict([value])`. This module is served by the running app.
 - Control concurrent callbacks with `launch(concurrency_limit=2, max_pending=4)`. When the running and waiting slots are full, another request receives HTTP 429. The default runs one callback at a time. Increase concurrency only for callbacks that support concurrent use.
 
-## Advanced runtime development preview
 
-[![Open in Colab](https://img.shields.io/badge/Colab-open-F9AB00)](https://colab.research.google.com/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb) [![Open in Jupyter](https://img.shields.io/badge/Jupyter-open-F37626)](https://mybinder.org/v2/gh/Unique50101/unique-interface/00bad5fa41aeb51828a881c8ece528ededd52b90?urlpath=lab%2Ftree%2Fexamples%2FAdvanced.ipynb) [![Open in VS Code](https://img.shields.io/badge/VS_Code-open-007ACC)](https://vscode.dev/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb)
-
-Run the preview notebook to try a stateful counter and a background job. [Preview APIs and installation](https://github.com/Unique50101/unique-interface/blob/feature/advanced-runtime/ADVANCED.md) · [Development pull request](https://github.com/Unique50101/unique-interface/pull/1)
