@@ -281,3 +281,4 @@ from .jobs import Jobs, progress
 from .adapters import mcp_server, call_mcp, from_openapi, multipage
 from .lite import export_lite
 from .studio import Dynamic, Theme, editor, scaffold_widget
+from .studio import multimodal_chat, theme_builder

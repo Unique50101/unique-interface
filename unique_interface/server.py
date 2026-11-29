@@ -19,6 +19,7 @@ def create_app(
     workers=1,
     capacity=16,
     feedback_file=None,
+    dataset_file=None,
     analytics=False,
     css="",
     javascript="",
@@ -49,10 +50,29 @@ def create_app(
     peers = set()
     counts = {}
 
+    from threading import Lock
+
+    log_lock = Lock()
+
+    def log_example(event, inputs, outputs):
+        if dataset_file is None:
+            return
+        record = json.dumps(
+            dict(time=time(), event=event, inputs=inputs, outputs=outputs),
+            allow_nan=False,
+        )
+        with log_lock, Path(dataset_file).open("a", encoding="utf8") as stream:
+            stream.write(record + "\n")
+
     def jobs():
         nonlocal queue
         if queue is None:
-            queue = Jobs(demo, workers=workers, capacity=capacity)
+            queue = Jobs(
+                demo,
+                workers=workers,
+                capacity=capacity,
+                on_complete=log_example if dataset_file else None,
+            )
         return queue
 
     async def close():
@@ -217,6 +237,12 @@ def create_app(
                         )
                     else:
                         out = await run_in_threadpool(demo.call, event, data["inputs"])
+                    if dataset_file:
+                        if path.startswith("batch/"):
+                            for row, result in zip(rows, out):
+                                log_example(event, row, result)
+                        else:
+                            log_example(event, data["inputs"], out)
                     if analytics:
                         counts[event] = counts.get(event, 0) + 1
                     return JSONResponse(

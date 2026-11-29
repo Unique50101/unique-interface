@@ -2,7 +2,7 @@
 
 import contextvars
 from collections import deque
-from collections.abc import Iterator
+from copy import deepcopy
 from concurrent.futures import CancelledError
 from dataclasses import dataclass, field
 from secrets import token_urlsafe
@@ -39,11 +39,12 @@ class Job:
 
 
 class Jobs:
-    def __init__(self, app, *, workers=1, capacity=16, retention=300):
+    def __init__(self, app, *, workers=1, capacity=16, retention=300, on_complete=None):
         if not 1 <= workers <= capacity or retention <= 0:
             raise ValueError("Invalid queue limits.")
         self.app, self.capacity, self.retention = app, capacity, retention
         self.entries, self.waiting, self.lock = {}, deque(), Condition()
+        self.on_complete = on_complete
         self.closed = False
         self.workers = [Thread(target=self._work, daemon=True) for _ in range(workers)]
         for thread in self.workers:
@@ -108,7 +109,9 @@ class Jobs:
                     with self.lock:
                         if j.stop.is_set():
                             raise CancelledError()
-                        j.output, j.revision = result, j.revision + 1
+                        j.output, j.revision = deepcopy(result), j.revision + 1
+                if self.on_complete and not j.stop.is_set():
+                    self.on_complete(j.event, j.inputs, j.output)
                 status = "done"
             except CancelledError:
                 status = "cancelled"

@@ -63,3 +63,55 @@ addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='unique:set'
         "from unique_interface import Widget\n\nInput = Widget(" + repr(html) + ")\n"
     )
     return root
+
+
+def theme_builder():
+    """A browser form that generates CSS from three colors with a live sample."""
+    from html import escape
+    from .forms import Interface, ColorPicker
+    from .advanced import HTML
+
+    def preview(background, foreground, accent):
+        css = Theme(background, foreground, accent).css()
+        sample = f"<style>{css}</style><main><h2>Theme preview</h2><button class='run'>Run</button></main>"
+        return sample, css
+
+    return Interface(
+        preview,
+        [ColorPicker("Background"), ColorPicker("Text"), ColorPicker("Accent")],
+        [HTML("Preview"), Code("CSS")],
+        title="Theme builder",
+        examples=[["#ffffff", "#171717", "#545454"]],
+    )
+
+
+def multimodal_chat(reply, *, title="Chat"):
+    """Compose an editable transcript, text input and attachments in one Blocks app.
+
+    reply(message, history) receives the current text and Upload objects. It returns
+    a string or an assistant dict with content, optional media and tool metadata.
+    """
+    from .advanced import MultimodalTextbox, Chatbot, binary
+    from .forms import Blocks, Button
+
+    def answer(message, history):
+        if not message["text"].strip() and not message["files"]:
+            raise ValueError("Enter text or attach a file.")
+        transcript = list(history or [])
+        response = reply(message, transcript)
+        user = {
+            "role": "user",
+            "content": message["text"],
+            "attachments": [binary(f) for f in message["files"]],
+        }
+        assistant = (
+            dict(response) if isinstance(response, dict) else {"content": str(response)}
+        )
+        assistant["role"] = "assistant"
+        return transcript + [user, assistant]
+
+    with Blocks(title) as app:
+        history = Chatbot("Messages")
+        prompt = MultimodalTextbox("Message")
+        Button("Send").click(answer, [prompt, history], history)
+    return app

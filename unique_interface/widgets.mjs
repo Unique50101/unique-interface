@@ -41,12 +41,22 @@ export function customInput(f){
 }
 function renderMessage(parent,m){
  const box=el('article');box.append(el('b',m.role));
- for(const line of String(m.content??'').split('\n')){
-  const row=el(line.startsWith('## ')?'h2':'div');
-  for(const token of line.replace(/^## /,'').split(/(\*\*[^*]+\*\*)/g))
-   row.append(token.startsWith('**')&&token.endsWith('**')?el('strong',token.slice(2,-2)):document.createTextNode(token));
+ const lines=String(m.content??'').split('\n');let fenced=null;
+ for(const line of lines){
+  if(line.startsWith('```')){if(fenced){fenced=null}else{fenced=el('pre');box.append(fenced)}continue}
+  if(fenced){fenced.append(document.createTextNode(line+'\n'));continue}
+  const tag=line.startsWith('### ')?'h3':line.startsWith('## ')?'h2':line.startsWith('# ')?'h1':line.startsWith('> ')?'blockquote':line.startsWith('- ')?'li':'div';
+  const row=el(tag);
+  for(const token of line.replace(/^(?:#{1,3} |> |- )/,'').split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g)){
+   if(token.startsWith('**')&&token.endsWith('**'))row.append(el('strong',token.slice(2,-2)));
+   else if(token.startsWith('*')&&token.endsWith('*'))row.append(el('em',token.slice(1,-1)));
+   else if(token.startsWith('`')&&token.endsWith('`'))row.append(el('code',token.slice(1,-1)));
+   else if(token.startsWith('[')&&token.includes('](')&&token.endsWith(')')){const end=token.indexOf(']('),url=token.slice(end+2,-1);if(/^https?:\/\//.test(url)){const a=el('a',token.slice(1,end));a.href=url;a.rel='noopener noreferrer';a.target='_blank';row.append(a)}else row.append(document.createTextNode(token))}
+   else row.append(document.createTextNode(token))
+  }
   box.append(row)
  }
+ for(const file of m.attachments||[])box.append(el('small',file.name));
  if(m.tool)box.append(el('pre',JSON.stringify(m.tool,null,2)));
  if(m.media){if(m.media.mime.startsWith('image/'))box.append(img(m.media));else if(/^(audio|video)\/[a-z0-9.+-]+$/i.test(m.media.mime)){const player=el(m.media.mime.split('/')[0]);player.controls=true;player.src='data:'+m.media.mime+';base64,'+m.media.data;box.append(player)}}
  parent.append(box)
