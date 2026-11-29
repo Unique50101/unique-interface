@@ -1,0 +1,58 @@
+name: Publish GitHub release pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/github-release-pages.yml']
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Collect the published Python distributions
+        shell: python
+        run: |
+          import hashlib, json, pathlib, urllib.request
+          directory = pathlib.Path("assets")
+          directory.mkdir()
+          with urllib.request.urlopen("https://pypi.org/pypi/unique-interface/0.1.6/json") as response:
+              files = json.load(response)["urls"]
+          assert {f["packagetype"] for f in files} == {"bdist_wheel", "sdist"}
+          for f in files:
+              with urllib.request.urlopen(f["url"]) as response:
+                  data = response.read()
+              assert hashlib.sha256(data).hexdigest() == f["digests"]["sha256"]
+              (directory / pathlib.Path(f["filename"]).name).write_bytes(data)
+      - name: Publish stable and preview releases
+        run: |
+          set -euo pipefail
+          if ! gh release view v0.1.6 >/dev/null 2>&1; then
+            gh release create v0.1.6 assets/* --target f2c252face552373fb5d9eae05cb7dace39924f6 --latest --title "Unique Interface 0.1.6" --notes-file - <<'NOTES'
+          Build a shareable Python app with editable tables, choice inputs, plots, and tabs. Open **Use via API** in the app to inspect its endpoints and try a request.
+
+          Install with `pip install unique-interface==0.1.6`. The attached wheel and source distribution match the files published to PyPI.
+
+          [Developer guide](https://uniqueopensources.web.app/docs/unique-interface) · [PyPI](https://pypi.org/project/unique-interface/0.1.6/) · [GitHub Packages](https://github.com/Unique50101/unique-interface/pkgs/container/unique-interface)
+          NOTES
+          fi
+          if ! gh release view v0.1.7.dev0 >/dev/null 2>&1; then
+            gh release create v0.1.7.dev0 --target 2900ca6ef59eb120bbb02e522f4679a02a592782 --prerelease --title "Unique Interface 0.1.7.dev0 · Advanced runtime preview" --notes-file - <<'NOTES'
+          Try background jobs, event chains, WebRTC, multimodal forms, MCP tools, FastAPI mounting, and browser-only Python in this development snapshot.
+
+          Install from the tagged source with `pip install "unique-interface @ git+https://github.com/Unique50101/unique-interface.git@v0.1.7.dev0"`.
+
+          [Preview guide](https://github.com/Unique50101/unique-interface/blob/v0.1.7.dev0/ADVANCED.md) · [Validation run](https://github.com/Unique50101/unique-interface/actions/runs/46217275570) · [Development PR](https://github.com/Unique50101/unique-interface/pull/1)
+          NOTES
+          fi
+      - name: Label the advanced runtime work
+        run: |
+          set -eu
+          gh label create "preview" --color "8250DF" --description "Features available in a development release" --force
+          gh label create "runtime" --color "0969DA" --description "Python runtime, jobs and integrations" --force
+          gh api -X POST "repos/$GH_REPO/issues/1/labels" -f 'labels[]=preview' -f 'labels[]=runtime' -f 'labels[]=enhancement'
