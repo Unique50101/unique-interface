@@ -149,3 +149,9 @@ Use **Add row** or load the example, edit the cells, then click **Run**. With `c
 - Open **Use via API** in a function app to inspect its endpoints and send JSON requests. In Python, use `Client(url).schema()` and `Client(url).predict(*values, api_name="predict")` after importing `Client` from `unique_interface`. Responses include `outputs` and `duration_ms`.
 - Same-origin JavaScript can use `import {Client} from "/client.mjs"` and `await new Client(location.origin).predict([value])`. This module is served by the running app.
 - Control concurrent callbacks with `launch(concurrency_limit=2, max_pending=4)`. When the running and waiting slots are full, another request receives HTTP 429. The default runs one callback at a time. Increase concurrency only for callbacks that support concurrent use.
+
+## Advanced runtime development preview
+
+[![Open in Colab](https://img.shields.io/badge/Colab-open-F9AB00)](https://colab.research.google.com/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb) [![Open in Jupyter](https://img.shields.io/badge/Jupyter-open-F37626)](https://mybinder.org/v2/gh/Unique50101/unique-interface/00bad5fa41aeb51828a881c8ece528ededd52b90?urlpath=lab%2Ftree%2Fexamples%2FAdvanced.ipynb) [![Open in VS Code](https://img.shields.io/badge/VS_Code-open-007ACC)](https://vscode.dev/github/Unique50101/unique-interface/blob/00bad5fa41aeb51828a881c8ece528ededd52b90/examples/Advanced.ipynb)
+
+Run the preview notebook to try a stateful counter and a background job. [Preview APIs and installation](https://github.com/Unique50101/unique-interface/blob/feature/advanced-runtime/ADVANCED.md) · [Development pull request](https://github.com/Unique50101/unique-interface/pull/1)
