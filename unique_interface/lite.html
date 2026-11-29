@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
+<main><h1>__TITLE__</h1><form><label>Arguments (JSON array) <textarea required>[]</textarea></label><button>Run Python</button></form><pre role="status"></pre></main>
+<script id="worker" type="text/plain">
+let ready;
+async function boot(cfg){
+ importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
+ const py=await loadPyodide();if(cfg.packages.length)await py.loadPackage(cfg.packages);
+ await py.runPythonAsync(cfg.source);return py
+}
+self.onmessage=async({data})=>{let args,fn,result;try{
+ const py=await(ready??=boot(data.cfg));py.globals.set("__unique_args_json",JSON.stringify(data.args));py.globals.set("__unique_name",data.cfg.fn);
+ const output=await py.runPythonAsync('import json, inspect\n_value=globals()[__unique_name](*json.loads(__unique_args_json))\nif inspect.isawaitable(_value): _value=await _value\njson.dumps(_value,allow_nan=False)');let out=JSON.parse(output);
+ self.postMessage({out})
+}catch(e){self.postMessage({error:String(e)})}finally{result?.destroy?.();fn?.destroy?.();args?.destroy?.()}}
+</script><script>
+const cfg=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__SETTINGS__'),c=>c.charCodeAt(0))));
+const worker=new Worker(URL.createObjectURL(new Blob([document.querySelector('#worker').textContent],{type:'text/javascript'})));
+const status=document.querySelector('pre'),button=document.querySelector('button');
+worker.onmessage=({data})=>{status.textContent=data.error||JSON.stringify(data.out,null,2);button.disabled=false};
+worker.onerror=e=>{status.textContent=e.message;button.disabled=false};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();try{const args=JSON.parse(document.querySelector('textarea').value);if(!Array.isArray(args))throw Error('Enter an array');button.disabled=true;status.textContent='Running Python…';worker.postMessage({cfg,args})}catch(err){status.textContent=err.message}};
+</script></html>
